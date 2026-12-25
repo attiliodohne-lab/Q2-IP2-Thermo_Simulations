@@ -48,7 +48,7 @@ Als model gaan we uit van een deel van het volume van een fietsband die onder ee
 ```
 
 ```{solution} ex-recap-1
-### YOUR CODE HERE ###
+$1.6 \; \mathrm{nm}$ tot de macht 3 geeft $(1.6 \cdot 10^{-9})^{3} = 4.0 \cdot 10^{-27}$ wat ongeveer het volumen van een gemiddeld lucht molecuul is.
 ```
 
 De simulatie die we gaan maken bevat maar twee dimensies. We kunnen het oppervlak per deeltje in deze simulatie daarom kiezen als het zojuist berekende $V_\text{molecuul}^{2/3}$.
