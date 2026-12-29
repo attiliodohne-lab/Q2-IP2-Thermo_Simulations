@@ -1,10 +1,6 @@
 # NB 2: Brownian motion
 
 ```python
-#Dit is een test
-```
-
-```python
 import numpy as np
 import matplotlib.pyplot as plt
 ```
@@ -72,7 +68,7 @@ Ook deze heb je hierna nodig.
 ```
 
 ```{solution} ex-recap-2
-### YOUR CODE HERE ###
+Nog doen
 ```
 
 ```{exercise} Radius
@@ -89,14 +85,18 @@ In de python cell hieronder staan enkele waarden gegeven. Het aantal deeltjes $N
 Bekijk de waarde van `DT`. Hoe zorgt deze waaarde ervoor dat het onwaarschijnlijk is dat een botsing gemist wordt? Zet in het groene commentaar bij elke constante in welk eenheid deze wordt weergegeven.
 ```
 
+```{solution} ex-recap-4
+
+```
+
 Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de kracht tussen de luchtmoleculen. Je zult zien dat we toch al behoorlijk wat van de processor vragen om deze berekeningen te doen. Om een meer realistische modelsimulatie te maken is daarom een serieuze uitdaging, die veel wiskunde en programmeerervaring vraagt. Op dit ogenblik wordt dit bijvoorbeeld gevraagd bij een van de eerste opdrachten van het vak 'Computational Physics' van de master Applied Physics. 
 
 ```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
-BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
-N = 40                         # Aantal deeltjes
+BOX_SIZE_0 = 10                # Hoogte en lengte startvolume in meter
+N = 40                         # Aantal deeltjes is eenheidsloos
 V_0 = 4e2                      # Startsnelheid van deeltjes in m/s
-RADIUS = 0.3                   # Straal van moleculen
-DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
+RADIUS = 0.3                   # Straal van moleculen in meter
+DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen in seconde
 ```
 
 ### Particle class
@@ -187,7 +187,7 @@ Leg uit dat d.m.v. onderstaande code de deeltjes allemaal dezelfde snelheid hebb
 ```
 
 ```{solution} ex-recap-5
-Jouw antwoord hier...
+Voor de snelheid in de x richting $v_x$ wordt eerst een random uniform getal gekozen tussen $-V_0$ en $+V_0$. Voor de snelheid in de y richting wordt er +/-  $\sqrt{V_0^{2} - v_x^{2}}$ genomen. Omdat $|v| = \sqrt{v_x^{2} + v_y^{2}}$ zal $|v|$ altijd gelijk zijn aan $V_0$. Alleen de richting is variabel. De positie in de x en y richting wordt ook uniform gekozen tussen de grenzen van de doos rekening gehouden met de straal. Dus de positie is uniform verdeeld over de box.
 ### YOUR CODE HERE ###
 ```
 
@@ -213,7 +213,7 @@ Leg uit hoe er in onderstaande code wordt voorkomen dat de botsing tussen twee d
 ```
 
 ```{solution} ex-recap-6
-Jouw antwoord hier...
+Eerst wordt gecontroleerd of deeltje 1 met een ander deeltjes botst. Daarna wordt gecontroleerd of deeltje 2 met de deeltjes 3 tot N botst. Daarna deeltje 3 met 4 tot N botst enzo verder. Hierdoor komen er geen dubbele berekeningen zoals dat 4 met 6 botst en 6 met 4. Als een collision is detected wordt deze ook meteen uitgevoerd en de positie aangepast.
 ### YOUR CODE HERE ###
 ```
 
@@ -314,8 +314,13 @@ Om te controleren of onze code werkt passen we nu de code aan.
 Voeg aan de simulatie een regel toe die voor elke tijdstap bepaalt wat de totale kinetische energie is voor alle deeltjes en neem deze waarde op in een array die bij elke tijdstap met één element groeit in lengte. Maak vervolgens een plot van de totale kinetische energie als functie van de tijd gedurende een simulatie van 100 tijdstappen.
 ```
 
+```python
+import time
+```
+
 ```python tags=["NB2_ex7"]
 # plotten van kinetische energie als functie van tijd
+start = time.time()
 
 particles = []
 energy_tot = []
@@ -324,9 +329,22 @@ for i in range(100):
     take_time_step(particles)
     # voeg de som van de kinetische energie in deze stap toe aan energy_tot 
     ### YOUR CODE HERE ###
+    som = 0
+    for i in range(N):
+        som += particles[i].kin_energy
+    energy_tot = np.append(energy_tot,som)
 
 # plot de figuur van de kinetische energie als functie van de tijd. 
 ### YOUR CODE HERE ###
+
+plt.figure()
+plt.plot(range(100), energy_tot) #Plotting timesteps 1 through 100 and the corresponding total K_energy
+plt.xlabel('Time step')
+plt.ylabel('Total kinetic energy')
+plt.show()
+
+eind = time.time()
+print('Tijd:', eind-start)
 ```
 
 ```{exercise} 
@@ -335,10 +353,42 @@ Als je heel nauwkeurig naar de waarde voor de totale kinetische energie kijkt, d
 ```
 
 ```{solution} ex-recap-8
-Jouw antwoord hier...
+Code wilt niet werken & het verschil waarde die ik vind lijkt meer een float error te zijn dan een daadwerkelijk verschil in tot_kinetische energie
 ### YOUR CODE HERE ###
 ```
 
+```python
+# plotten van kinetische energie als functie van tijd
+start = time.time()
+
+particles = []
+energy_tot = []
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    # voeg de som van de kinetische energie in deze stap toe aan energy_tot 
+    ### YOUR CODE HERE ###
+    som = 0
+    for i in range(N):
+        som += particles[i].kin_energy
+    energy_tot = np.append(energy_tot,som)
+
+# plot de figuur van de kinetische energie als functie van de tijd. 
+### YOUR CODE HERE ###
+
+plt.figure()
+plt.ylim((np.min(energy_tot),np.max(energy_tot)))
+plt.scatter(range(100), energy_tot) #Plotting timesteps 1 through 100 and the corresponding total K_energy
+plt.xlabel('Time step')
+plt.ylabel('Total kinetic energy')
+plt.show()
+
+print("min =", np.min(energy_tot)," and max =", np.max(energy_tot))
+
+
+eind = time.time()
+print('Tijd:', eind-start) 
+```
 
 Voor simulaties waarbij de kans op botsingen heel groot is (richting vloeistof), is er een handige methode om de snelheid van je simulatie op te voeren.
 In onderstaande code wordt daar een voorbeeld van gegeven.
@@ -360,7 +410,10 @@ def handle_collisions(particles):
 ```{exercise} Controleren van beperkingen 🌶 
 :label: ex-recap-10
 
-Leg uit wat deze code precies doet. 
+Leg uit wat deze code precies doet:
+
+Het kijkt of een deeltje een botsing maakt met een van de andere deeltjes zo ja voert hij deze botsing uit en slaat dit deeltje op in een lijst. Hierna wordt er voor het volgende deelte geken of deze een botsing uitvoer met een van de andere. Enzovoorts. Voordat er gekenen wordt of er twee deeltjes met elkaat botsen wordt gecontroleerd of 1 van deze in de lijst is opgeslagen om te voorkomen dat hetzelfde deeltje 2 keer in een itteratie botst.
+
 
 Maak een script waarbij twee deeltjes met dezelfde (absolute) snelheid op een derde deeltje afbewegen en tegelijk zouden botsen.
 - Laat zien dat 'slechts' twee deeltjes een interactie met elkaar aan gaan.
@@ -368,6 +421,73 @@ Maak een script waarbij twee deeltjes met dezelfde (absolute) snelheid op een de
 - Voor wie een uitdaging wil: maak een grafiek met het aantal botsingen per tijdseenheid. Dit om bovenstaande benadering verder te verantwoorden.
 ```
 
+```python
+DT = 0.05
+
+counter = []
+def add_counter():
+    counter.append(1)
+
+def handle_collisions(particles):
+    ignore_list = []
+    for i, p1 in enumerate(particles):
+        if p1 in ignore_list:
+            continue
+        for j, p2 in enumerate(particles):
+            if p1 is p2:
+                continue                
+            if collide_detection(particles[i], particles[j]):
+                particle_collision(particles[i], particles[j])
+                add_counter()
+                ignore_list.append(p2)
+
+def take_time_step(particles):
+    for p in particles:
+        p.update_position()
+        
+    handle_collisions(particles)
+    handle_walls(particles)  
+
+particles.clear
+particles = []
+RADIUS = 0.25
+particles.append(ParticleClass(m=1.0, v=[1,0], r=[-1,0], R=RADIUS))
+particles.append(ParticleClass(m=1.0, v=[0,0], r=[0,0], R=RADIUS))
+particles.append(ParticleClass(m=1.0, v=[-1,0], r=[1,0], R=RADIUS))
+
+BOX_SIZE = 10
+
+plt.figure()
+plt.xlabel('x')
+plt.ylabel('y')
+plt.gca().set_aspect('equal')
+plt.xlim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+plt.ylim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+
+for p in particles:
+    plt.plot(p.r[0], p.r[1], 'k.', ms=25)
+    plt.arrow(p.r[0], p.r[1], p.v[0], p.v[1], 
+              head_width=0.05, head_length=0.1, color='red')
+plt.show()
+
+for i in range(20):
+    take_time_step(particles)
+
+plt.figure()
+plt.xlabel('x')
+plt.ylabel('y')
+plt.gca().set_aspect('equal')
+plt.xlim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+plt.ylim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+
+for p in particles:
+    plt.plot(p.r[0], p.r[1], 'k.', ms=25)
+    plt.arrow(p.r[0], p.r[1], p.v[0], p.v[1], 
+              head_width=0.05, head_length=0.1, color='red')
+plt.show()
+
+print(len(counter))
+```
 
 ````{tip} Nog sneller
 Er is een manier om je script nog sneller te maken. 
@@ -514,6 +634,8 @@ for i in range(N-1):
 
 particles.append(ParticleClass(m=20.0, v=[0, 0], r = [0, 0], R=.5,c='red')) 
 
+for i in range(100):
+    take_time_step(particles)
 ```
 
 ```{exercise} Brownian motion
