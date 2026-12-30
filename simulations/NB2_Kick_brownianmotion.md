@@ -414,7 +414,6 @@ Leg uit wat deze code precies doet:
 
 Het kijkt of een deeltje een botsing maakt met een van de andere deeltjes zo ja voert hij deze botsing uit en slaat dit deeltje op in een lijst. Hierna wordt er voor het volgende deelte geken of deze een botsing uitvoer met een van de andere. Enzovoorts. Voordat er gekenen wordt of er twee deeltjes met elkaat botsen wordt gecontroleerd of 1 van deze in de lijst is opgeslagen om te voorkomen dat hetzelfde deeltje 2 keer in een itteratie botst.
 
-
 Maak een script waarbij twee deeltjes met dezelfde (absolute) snelheid op een derde deeltje afbewegen en tegelijk zouden botsen.
 - Laat zien dat 'slechts' twee deeltjes een interactie met elkaar aan gaan.
 - Leg uit waarom dat een acceptabele benadering is wanneer je veel deeltjes botsingen per tijdseenheid hebt.
@@ -422,41 +421,60 @@ Maak een script waarbij twee deeltjes met dezelfde (absolute) snelheid op een de
 ```
 
 ```python
+ParticleClass()
+```
+
+```python
+#Defining fuctions and setting system values
 DT = 0.05
 
 counter = []
 def add_counter():
     counter.append(1)
 
+#Asked chat to correct the dubble counting of colisons
 def handle_collisions(particles):
     ignore_list = []
+
     for i, p1 in enumerate(particles):
         if p1 in ignore_list:
             continue
+
         for j, p2 in enumerate(particles):
-            if p1 is p2:
-                continue                
-            if collide_detection(particles[i], particles[j]):
-                particle_collision(particles[i], particles[j])
+            if p2 in ignore_list or p1 is p2:
+                continue
+
+            if collide_detection(p1, p2):
                 add_counter()
+                particle_collision(p1, p2)
+                ignore_list.append(p1)
                 ignore_list.append(p2)
+                break
+
+collisions_per_step = []
 
 def take_time_step(particles):
+    old_counter = len(counter)
+
     for p in particles:
         p.update_position()
-        
-    handle_collisions(particles)
-    handle_walls(particles)  
 
+    handle_collisions(particles)
+    handle_walls(particles)
+
+    collisions_per_step.append(len(counter) - old_counter)
+
+
+#Creating particles
 particles.clear
 particles = []
 RADIUS = 0.25
-particles.append(ParticleClass(m=1.0, v=[1,0], r=[-1,0], R=RADIUS))
-particles.append(ParticleClass(m=1.0, v=[0,0], r=[0,0], R=RADIUS))
-particles.append(ParticleClass(m=1.0, v=[-1,0], r=[1,0], R=RADIUS))
+particles.append(ParticleClass(m=1.0, v=np.array([1,0]), r=np.array([-1,0]), R=RADIUS))
+particles.append(ParticleClass(m=1.0, v=np.array([0,0]), r=np.array([0,0]), R=RADIUS))
+particles.append(ParticleClass(m=1.0, v=np.array([-1,0]), r=np.array([1,0]), R=RADIUS))
 
+#Plotting starting state
 BOX_SIZE = 10
-
 plt.figure()
 plt.xlabel('x')
 plt.ylabel('y')
@@ -465,14 +483,16 @@ plt.xlim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
 plt.ylim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
 
 for p in particles:
-    plt.plot(p.r[0], p.r[1], 'k.', ms=25)
+    plt.plot(p.r[0], p.r[1], 'k.', ms=25,zorder=1)
     plt.arrow(p.r[0], p.r[1], p.v[0], p.v[1], 
-              head_width=0.05, head_length=0.1, color='red')
+              head_width=0.05, head_length=0.1, color='red',zorder=2)
 plt.show()
 
-for i in range(20):
+#Run simulation
+for i in range(150):
     take_time_step(particles)
 
+#PLotting end result
 plt.figure()
 plt.xlabel('x')
 plt.ylabel('y')
@@ -481,12 +501,19 @@ plt.xlim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
 plt.ylim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
 
 for p in particles:
-    plt.plot(p.r[0], p.r[1], 'k.', ms=25)
+    plt.plot(p.r[0], p.r[1], 'k.', ms=25,zorder=1)
     plt.arrow(p.r[0], p.r[1], p.v[0], p.v[1], 
-              head_width=0.05, head_length=0.1, color='red')
+              head_width=0.05, head_length=0.1, color='red',zorder=2)
 plt.show()
 
 print(len(counter))
+
+plt.plot(np.arange(len(collisions_per_step)) * DT,
+         collisions_per_step)
+
+plt.xlabel("Time")
+plt.ylabel("Number of collisions per time step")
+plt.show()
 ```
 
 ````{tip} Nog sneller
@@ -634,6 +661,7 @@ for i in range(N-1):
 
 particles.append(ParticleClass(m=20.0, v=[0, 0], r = [0, 0], R=.5,c='red')) 
 
+# Het hele iteratie process wordt 100x gerund
 for i in range(100):
     take_time_step(particles)
 ```
@@ -669,11 +697,10 @@ plt.ylim(-Box_length_0,Box_length_0)
 
 for particle, particle_object in enumerate(particles):
     plt.plot(particle_object.r[0],particle_object.r[1],color=particle_object.c,marker='.')
-    # plt.arrow(particle_object.r[0],particle_object.r[1], 
-    #           particle_object.v[0],particle_object.v[1], 
-    #           head_width=0.05, head_length=0.1, color='red')
+    plt.arrow(particle_object.r[0],particle_object.r[1], 
+              particle_object.v[0],particle_object.v[1], 
+              head_width=0.05, head_length=0.1, color='red')
 plt.show()
-
 ```
 
 ```{exercise} 
@@ -685,7 +712,7 @@ Hoe wordt er voor gezorgd dat de snelheid van elk deeltje gelijk is?
 ```
 
 ```{solution} ex-brownian-2
-### YOUR CODE HERE ###
+Deze plot voor alle deeltes een rode pijl die aangeeft wat de snelheid van het bijbehoorde deeltje is. De initiele snelheid van zijn gelijk door het zelfde rekentrucje bij exersice 5
 ```
 
 We gaan nu de functies van de simulatie weer aanroepen:
